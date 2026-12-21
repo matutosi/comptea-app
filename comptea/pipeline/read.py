@@ -191,6 +191,33 @@ def apply_corrections(read):
     return read
 
 
+def apply_human_reading(df, i, text, by=None, note_tag=None):
+    """**人が目で読んだ文字**を 1 セルに入れる (CLI の `apply_text.py` と GUI の「3. 読む」で共通)
+
+    入力は「読み」(`text`) として扱い，OCR の読みと**同じ補正**を通して
+    `corrected` と `status` を作る．入力をそのまま `corrected` に入れると，
+    `5・5` のように整っていない値が「OK」のまま次の工程へ行き，値として通らない
+    (2026-09-07)．`df` はその場で書き換える．`i` は行のラベル (`df.loc` で引く)．
+
+    `by` を渡すと `read_by` に，`note_tag` を渡すと `note` に印を足す
+    (CLI は `read_by`，GUI は `note` に `hand`)．補正の結果 (`correct_cell` の
+    返り値．読めなければ `corrected`・`status` が None) を返す．
+    """
+    from comptea import correct_text
+    from .. import note as _note
+    fixed = correct_text.correct_cell(df.loc[i, 'obj_name'], text) or {
+        'corrected': None, 'status': None}
+    df.loc[i, 'text'] = text
+    df.loc[i, 'corrected'] = fixed['corrected']
+    df.loc[i, 'status'] = fixed['status']
+    if by is not None:
+        df.loc[i, 'read_by'] = by
+    if note_tag:
+        df.loc[i, 'note'] = _note.add(
+            df.loc[i, 'note'] if 'note' in df.columns else None, note_tag)
+    return fixed
+
+
 def recorrect_cells(df, cls=RETRY_CLASS):
     """**保存した読みに，いまの補正を当て直す** (OCR はやり直さない．2026-09-15)
 

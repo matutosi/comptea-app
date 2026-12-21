@@ -23,7 +23,7 @@ importlib.reload(_shared)
 # 中核も，古い写しが残っていれば捨てる(次に使うときに読み直される)
 _shared.reload_core()
 
-from comptea import note, pipeline      # noqa: E402
+from comptea import pipeline      # noqa: E402
 
 _shared.start("3_read", "読み取り",
     "格子のセルを 1 つずつ読み，被度・種名・階層を補正します．"
@@ -171,7 +171,7 @@ if res:
         key="read_editor")
 
     if st.button("直した値を反映する"):
-        from comptea import correct_text                  # noqa: E402
+        from comptea.pipeline import read as _read          # noqa: E402
 
         n = 0
         for _, r in edited.iterrows():
@@ -179,17 +179,8 @@ if res:
             if not len(i) or str(d.loc[i[0], "corrected"]) == str(r["corrected"]):
                 continue
             i = i[0]
-            # **人の入力は「読み」として扱う**(CUI の apply_text と同じ．2026-09-07)．
-            # 同じ規則で整えて corrected と status を作る．入力をそのまま
-            # corrected に入れると，`5・5` のように整っていない値が
-            # 「OK」のまま次の工程へ行き，値として通らない
-            again = correct_text.correct_cell(d.loc[i, "obj_name"],
-                                              str(r["corrected"]))
-            d.loc[i, "text"] = r["corrected"]
-            d.loc[i, "corrected"] = again["corrected"]
-            d.loc[i, "status"] = again["status"]
-            d.loc[i, "note"] = note.add(d.loc[i, "note"] if "note" in d else None,
-                                        "hand")
+            # **人の入力は「読み」として扱う** (CLI の apply_text と同じ関数．2026-09-07)
+            _read.apply_human_reading(d, i, str(r["corrected"]), note_tag="hand")
             n += 1
         if n:
             res["ocred"] = d

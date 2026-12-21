@@ -21,6 +21,7 @@ import argparse
 import sys
 
 from comptea.pipeline import common as _common
+from comptea.pipeline import read as _read
 
 
 def parse_args():
@@ -40,7 +41,6 @@ def main():
     _common.need_file(tsv, '読んだ結果を書いた TSV を用意')
 
     import pandas as pd
-    from comptea import correct_text
 
     df = pd.read_csv(work / 'ocred.csv')
     fixes = pd.read_csv(tsv, sep='\t', dtype={'cell_id': int}, keep_default_na=False)
@@ -59,11 +59,7 @@ def main():
         i = df.index[df['cell_id'] == fix['cell_id']][0]
         before = df.at[i, 'text']
         text = fix['text']
-        fixed = correct_text.correct_cell(df.at[i, 'obj_name'], text)
-        df.at[i, 'text'] = text
-        df.at[i, 'corrected'] = fixed['corrected']
-        df.at[i, 'status'] = fixed['status']
-        df.at[i, 'read_by'] = args.by
+        fixed = _read.apply_human_reading(df, i, text, by=args.by)
         changed.append((fix['cell_id'], df.at[i, 'obj_name'], before,
                         fixed['corrected'], fixed['status']))
 
