@@ -141,7 +141,8 @@ comptea のコードがどこに何を置き，どうつながっているかの
 
 段階 2 の本体 `pipeline/read.py` は，`move_off_rules` (読む箱を罫線から外す)・
 `retry_targets` → `retry_cells` → `retry_until_stable` (NDLOCR-Lite での読み直し)・
-`recorrect_cells` (読み直さずに補正だけ当て直す) を持つ．
+`recorrect_cells` (読み直さずに補正だけ当て直す)・
+`apply_human_reading` (人が目で読んだ文字を 1 セルに入れる．`cli/apply_text.py` と `apps/3_read` が共通で使う) を持つ．
 
 ### 補正と組み上げ
 
