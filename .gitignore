@@ -29,4 +29,5 @@ build/
 # 作業ディレクトリの実際のパスを含むので**公開しない**
 # (`.claude/skills/` は追跡する)
 .claude/CLAUDE.md
+.claude/notes/
 .claude/worktrees/
